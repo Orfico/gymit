@@ -3,50 +3,55 @@ import json
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db.models import Max, Count, Prefetch
-from django.shortcuts import render, redirect, get_object_or_404
-from django.http import JsonResponse, HttpResponse
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.db.models import Count, Max, Prefetch
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from django.core.exceptions import PermissionDenied
-from django.db import transaction
-
 from .forms import (
-    WorkoutPlanForm,
-    PlannedExerciseForm,
-    ExerciseLogForm,
     ExerciseForm,
-    PlanFolderForm,
+    ExerciseLogForm,
     ExerciseVideoForm,
+    PlanFolderForm,
     PlannedExerciseEditForm,
+    PlannedExerciseForm,
     UserProfileForm,
+    WorkoutPlanForm,
 )
-
 from .models import (
-    Exercise, WorkoutPlan, PlannedExercise, ExerciseLog,
-    MuscleGroup, PlanFolder, WorkoutSession, UserPreferences, UserProfile,
-    TrainingLevel, shows_video_admin,
+    Exercise,
+    ExerciseLog,
+    MuscleGroup,
+    PlanFolder,
+    PlannedExercise,
+    TrainingLevel,
+    UserPreferences,
+    UserProfile,
+    WorkoutPlan,
+    WorkoutSession,
+    shows_video_admin,
 )
 from .strength_standards import (
-    compute_benchmark, highest_level_reached, PAIRED_DUMBBELL, DEDUCTION_PAIRS,
-    dumbbell_mode_from_ratio, STANDARD_LABELS,
+    DEDUCTION_PAIRS,
+    PAIRED_DUMBBELL,
+    STANDARD_LABELS,
+    compute_benchmark,
+    dumbbell_mode_from_ratio,
+    highest_level_reached,
 )
-
 
 # ─── Dashboard ────────────────────────────────────────────────────────────────
 
 @login_required
 def dashboard(request):
     """Dashboard aggregata per gruppo muscolare con sparkline 1RM."""
-    import json
-    from collections import defaultdict
-    from .models import MuscleGroup
-
     # Tutti i log dell'utente in ordine cronologico per esercizio.
     # order_by esplicito: il default del modello è per data desc e
     # creerebbe liste invertite nel defaultdict.
@@ -164,7 +169,6 @@ def plan_create(request):
     if form.is_valid():
         plan = form.save(commit=False)
         plan.user = request.user
-        from django.db.models import Max
         last_order = WorkoutPlan.objects.filter(user=request.user).aggregate(Max('order'))['order__max']
         plan.order = (last_order or 0) + 1
         plan.save()
@@ -311,14 +315,12 @@ def plan_folder_delete(request, pk):
 # ─── Planned Exercises ────────────────────────────────────────────────────────
 
 @login_required
-@login_required
 def planned_exercise_add(request, plan_pk):
     plan = get_object_or_404(WorkoutPlan, pk=plan_pk, user=request.user)
     form = PlannedExerciseForm(request.POST or None)
     if form.is_valid():
         pe = form.save(commit=False)
         pe.plan = plan
-        from django.db.models import Max
         last_order = plan.planned_exercises.aggregate(Max('order'))['order__max']
         pe.order = (last_order or 0) + 1
         pe.save()
@@ -589,8 +591,6 @@ def exercise_progress(request, exercise_id):
     Il best 1RM è sempre calcolato sull'intero storico (all-time).
     Default: tutto lo storico.
     """
-    from datetime import timedelta
-
     exercise = get_object_or_404(Exercise, pk=exercise_id)
 
     # Tutti i log — usati per best all-time e conteggio totale
@@ -711,7 +711,6 @@ def exercise_list(request):
     for exercise in exercises:
         exercise.can_manage = exercise.can_be_managed_by(request.user)
 
-    from .models import MuscleGroup
     return render(request, 'gym/exercise_list.html', {
         'exercises': exercises,
         'muscle_groups': MuscleGroup.choices,
@@ -740,9 +739,9 @@ def exercise_autocomplete(request):
         {
             'id': ex['id'],
             'name': ex['name'],
-            'muscle_group': dict(
-                __import__('gym.models', fromlist=['MuscleGroup']).MuscleGroup.choices
-            ).get(ex['muscle_group'], ex['muscle_group']),
+            'muscle_group': dict(MuscleGroup.choices).get(
+                ex['muscle_group'], ex['muscle_group']
+            ),
             'is_bodyweight': ex['is_bodyweight'],
         }
         for ex in exercises
@@ -923,7 +922,6 @@ def service_worker(request):
     avere scope /, quindi serve questa view dedicata.
     """
     import os
-    from django.http import HttpResponse
     from django.contrib.staticfiles import finders
     sw_path = finders.find('gym/sw.js')
     if sw_path and os.path.exists(sw_path):
@@ -969,7 +967,6 @@ def plan_export(request, pk):
 def plan_import(request):
     """Importa una scheda da CSV."""
     import csv
-    import io
 
     if request.method != 'POST':
         return render(request, 'gym/plan_import.html')
@@ -1009,8 +1006,7 @@ def plan_import(request):
             return render(request, 'gym/plan_import.html')
 
         # Crea la scheda
-        from django.db.models import Max as DMax
-        last_order = WorkoutPlan.objects.filter(user=request.user).aggregate(DMax('order'))['order__max']
+        last_order = WorkoutPlan.objects.filter(user=request.user).aggregate(Max('order'))['order__max']
         plan = WorkoutPlan.objects.create(
             user=request.user,
             name=plan_name,
@@ -1442,7 +1438,6 @@ def session_import(request):
     fantasma provenienti dal passato.
     """
     import csv
-    import io
 
     if request.method != 'POST':
         return render(request, 'gym/session_import.html')
