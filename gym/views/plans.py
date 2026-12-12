@@ -19,6 +19,7 @@ from ..models import (
     WorkoutPlan,
     WorkoutSession,
 )
+from ._utils import json_error, post_only_json
 
 # ─── Workout Plans ────────────────────────────────────────────────────────────
 
@@ -101,6 +102,7 @@ def plan_delete(request, pk):
     return render(request, 'gym/plan_confirm_delete.html', {'plan': plan})
 
 @login_required
+@post_only_json
 def plan_list_reorder(request):
     """
     Riordina il livello radice (cartelle + schede sciolte, interleaved).
@@ -113,20 +115,18 @@ def plan_list_reorder(request):
     che faceva fallire ogni riordino appena esisteva una scheda archiviata,
     dato che il client invia solo le schede attive mostrate in pagina).
     """
-    if request.method != 'POST':
-        return JsonResponse({'error': 'Method not allowed'}, status=405)
     try:
         data = json.loads(request.body)
         order = data.get('order', [])
         plan_ids = [entry['id'] for entry in order if entry.get('type') == 'plan']
         folder_ids = [entry['id'] for entry in order if entry.get('type') == 'folder']
     except (json.JSONDecodeError, AttributeError, KeyError, TypeError):
-        return JsonResponse({'error': 'Invalid JSON'}, status=400)
+        return json_error('Invalid JSON')
 
     valid_plan_ids = set(WorkoutPlan.objects.filter(user=request.user).values_list('id', flat=True))
     valid_folder_ids = set(PlanFolder.objects.filter(user=request.user).values_list('id', flat=True))
     if not set(plan_ids) <= valid_plan_ids or not set(folder_ids) <= valid_folder_ids:
-        return JsonResponse({'error': 'Invalid IDs'}, status=400)
+        return json_error('Invalid IDs')
 
     for position, entry in enumerate(order):
         if entry.get('type') == 'plan':
@@ -137,23 +137,22 @@ def plan_list_reorder(request):
 
 
 @login_required
+@post_only_json
 def plan_folder_reorder(request, pk):
     """
     Riordina le schede dentro una cartella. Include anche il caso "sposta
     una scheda dentro questa cartella": basta includerne l'id nel payload.
     Payload: {"order": [plan_id, ...]}
     """
-    if request.method != 'POST':
-        return JsonResponse({'error': 'Method not allowed'}, status=405)
     folder = get_object_or_404(PlanFolder, pk=pk, user=request.user)
     try:
         data = json.loads(request.body)
         ordered_ids = data.get('order', [])
     except (json.JSONDecodeError, AttributeError):
-        return JsonResponse({'error': 'Invalid JSON'}, status=400)
+        return json_error('Invalid JSON')
     valid_ids = set(WorkoutPlan.objects.filter(user=request.user).values_list('id', flat=True))
     if not set(ordered_ids) <= valid_ids:
-        return JsonResponse({'error': 'Invalid plan IDs'}, status=400)
+        return json_error('Invalid plan IDs')
     for position, plan_id in enumerate(ordered_ids):
         WorkoutPlan.objects.filter(pk=plan_id, user=request.user).update(order=position, folder=folder)
     return JsonResponse({'status': 'ok'})
@@ -239,23 +238,22 @@ def planned_exercise_edit(request, pk):
 
 
 @login_required
+@post_only_json
 def plan_reorder(request, pk):
     """
     Riceve via POST JSON con la nuova sequenza di ID PlannedExercise
     e aggiorna il campo order di ciascuno.
     Chiamato in AJAX dal drag & drop nel frontend.
     """
-    if request.method != 'POST':
-        return JsonResponse({'error': 'Method not allowed'}, status=405)
     plan = get_object_or_404(WorkoutPlan, pk=pk, user=request.user)
     try:
         data = json.loads(request.body)
         ordered_ids = data.get('order', [])
     except (json.JSONDecodeError, AttributeError):
-        return JsonResponse({'error': 'Invalid JSON'}, status=400)
+        return json_error('Invalid JSON')
     valid_ids = set(plan.planned_exercises.values_list('id', flat=True))
     if set(ordered_ids) != valid_ids:
-        return JsonResponse({'error': 'Invalid exercise IDs'}, status=400)
+        return json_error('Invalid exercise IDs')
     for position, pe_id in enumerate(ordered_ids):
         PlannedExercise.objects.filter(pk=pe_id, plan=plan).update(order=position)
     return JsonResponse({'status': 'ok'})
