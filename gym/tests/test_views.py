@@ -74,7 +74,7 @@ class DashboardTest(TestCase):
         request.user = self.user
         request._messages = CookieStorage(request)
         ctx = {}
-        with patch('gym.views.render', side_effect=lambda _r, _t, c, **_k: (ctx.update(c) or HttpResponse(''))):
+        with patch('gym.views.dashboard.render', side_effect=lambda _r, _t, c, **_k: (ctx.update(c) or HttpResponse(''))):
             dashboard_view(request)
         return ctx
 
@@ -240,7 +240,7 @@ class LogCreateTest(TestCase):
         request.user = self.user
         request._messages = CookieStorage(request)
         ctx = {}
-        with patch('gym.views.render', side_effect=lambda _req, _tpl, context, **_kw: (ctx.update(context) or HttpResponse(''))):
+        with patch('gym.views.logs.render', side_effect=lambda _req, _tpl, context, **_kw: (ctx.update(context) or HttpResponse(''))):
             log_create_view(request)
         return ctx['form'].initial
 
