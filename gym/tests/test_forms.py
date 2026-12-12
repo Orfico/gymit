@@ -1,8 +1,9 @@
-from django.test import TestCase
-from django.contrib.auth.models import User
 from datetime import date
 
-from gym.forms import ExerciseLogForm, WorkoutPlanForm, ExerciseForm, PlanFolderForm
+from django.contrib.auth.models import User
+from django.test import TestCase
+
+from gym.forms import ExerciseForm, ExerciseLogForm, PlanFolderForm, WorkoutPlanForm
 from gym.models import Exercise, MuscleGroup
 
 

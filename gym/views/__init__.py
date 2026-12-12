@@ -4,58 +4,58 @@ Le viste restano accessibili come gym.views.<nome> (urls.py invariato).
 """
 
 from .dashboard import dashboard
-from .plans import (
-    plan_list,
-    plan_create,
-    plan_detail,
-    plan_edit,
-    plan_delete,
-    plan_list_reorder,
-    plan_folder_reorder,
-    plan_folder_create,
-    plan_folder_rename,
-    plan_folder_delete,
-    planned_exercise_add,
-    planned_exercise_edit,
-    plan_reorder,
-    planned_exercise_remove,
+from .exercises import (
+    exercise_autocomplete,
+    exercise_create,
+    exercise_delete,
+    exercise_edit,
+    exercise_list,
+    exercise_merge,
 )
 from .logs import (
     log_create,
-    log_edit,
     log_delete,
+    log_edit,
 )
-from .progress import (
-    exercise_progress,
-    progress_overview,
+from .plans import (
+    plan_create,
+    plan_delete,
+    plan_detail,
+    plan_edit,
+    plan_folder_create,
+    plan_folder_delete,
+    plan_folder_rename,
+    plan_folder_reorder,
+    plan_list,
+    plan_list_reorder,
+    plan_reorder,
+    planned_exercise_add,
+    planned_exercise_edit,
+    planned_exercise_remove,
 )
-from .exercises import (
-    exercise_list,
-    exercise_autocomplete,
-    exercise_create,
-    exercise_edit,
-    exercise_delete,
-    exercise_merge,
-)
-from .pwa import service_worker
 from .plans_io import (
     plan_export,
     plan_import,
 )
+from .profile import physical_profile
+from .progress import (
+    exercise_progress,
+    progress_overview,
+)
+from .pwa import service_worker
 from .sessions import (
-    session_template_download,
     session_create,
-    session_delete,
-    workout_calendar,
     session_day_detail,
+    session_delete,
     session_import,
+    session_template_download,
+    workout_calendar,
 )
 from .videos import (
-    exercise_video_set,
     exercise_video_remove,
+    exercise_video_set,
     toggle_video_admin,
 )
-from .profile import physical_profile
 
 __all__ = [
     "dashboard",

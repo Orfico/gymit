@@ -4,10 +4,15 @@ from datetime import date
 from django import forms
 
 from . import youtube
-from .strength_standards import STANDARD_LABELS
 from .models import (
-    WorkoutPlan, PlannedExercise, ExerciseLog, Exercise, PlanFolder, UserProfile,
+    Exercise,
+    ExerciseLog,
+    PlanFolder,
+    PlannedExercise,
+    UserProfile,
+    WorkoutPlan,
 )
+from .strength_standards import STANDARD_LABELS
 
 logger = logging.getLogger(__name__)
 

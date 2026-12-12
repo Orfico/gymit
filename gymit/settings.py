@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+
 import dj_database_url
 from dotenv import load_dotenv
 
@@ -115,6 +116,7 @@ if not DEBUG:
 # - WhiteNoise hashing/gzip dei file statici (non serve nei test)
 # - bcrypt/PBKDF2 password hashing (MD5 velocissimo basta per i test)
 import sys
+
 if 'test' in sys.argv:
     STORAGES['staticfiles'] = {
         'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',

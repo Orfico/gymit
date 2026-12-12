@@ -9,6 +9,7 @@ def service_worker(request):
     avere scope /, quindi serve questa view dedicata.
     """
     import os
+
     from django.contrib.staticfiles import finders
     sw_path = finders.find('gym/sw.js')
     if sw_path and os.path.exists(sw_path):

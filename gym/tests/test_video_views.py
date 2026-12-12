@@ -268,6 +268,7 @@ class PromoteAdminMigrationTest(TestCase):
         il risultato.
         """
         import os
+
         from django.apps import apps
 
         module = cls._module()

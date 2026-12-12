@@ -1,0 +1,12 @@
+# Hook di pre-commit: eseguono ruff su ogni commit, solo sui file in stage.
+# Attivazione una tantum:  pre-commit install
+# Passata su tutto il repo: pre-commit run --all-files
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      # Lint + ordinamento import, con correzione automatica dei fix sicuri.
+      - id: ruff-check
+        args: [--fix]
+      # Formattazione (rispetta gli apici esistenti: vedi ruff.toml).
+      - id: ruff-format

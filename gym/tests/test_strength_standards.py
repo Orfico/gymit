@@ -9,8 +9,8 @@ from django.test import TestCase
 from django.urls import reverse
 
 from gym import strength_standards as ss
-from gym.models import Exercise, ExerciseLog, MuscleGroup, UserProfile
 from gym.forms import UserProfileForm
+from gym.models import Exercise, ExerciseLog, MuscleGroup, UserProfile
 
 
 def make_user(username='lifter'):
@@ -265,6 +265,7 @@ class LegacyUserTest(TestCase):
 
     def test_backfill_creates_missing_profiles_only(self):
         import importlib
+
         from django.apps import apps
         migration = importlib.import_module('gym.migrations.0012_backfill_user_profiles')
         has_profile = make_user('modern')

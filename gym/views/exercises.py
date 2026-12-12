@@ -6,13 +6,13 @@ from django.db.models import Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
+from ..forms import ExerciseForm
 from ..models import (
     Exercise,
     ExerciseLog,
     MuscleGroup,
     PlannedExercise,
 )
-from ..forms import ExerciseForm
 
 # ─── Exercises ────────────────────────────────────────────────────────────────
 

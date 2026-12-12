@@ -4,20 +4,24 @@ from datetime import date, timedelta
 from decimal import Decimal
 from unittest.mock import patch
 
+from django.contrib.auth.models import User
 from django.contrib.messages.storage.cookie import CookieStorage
 from django.http import HttpResponse
-from django.test import TestCase, Client, RequestFactory
+from django.test import Client, RequestFactory, TestCase
 from django.urls import reverse
-from django.contrib.auth.models import User
-
 from django.utils import timezone
 
 from gym.models import (
-    Exercise, WorkoutPlan, PlannedExercise, ExerciseLog,
-    MuscleGroup, PlanFolder, WorkoutSession,
+    Exercise,
+    ExerciseLog,
+    MuscleGroup,
+    PlanFolder,
+    PlannedExercise,
+    WorkoutPlan,
+    WorkoutSession,
 )
-from gym.views import log_create as log_create_view, dashboard as dashboard_view
-
+from gym.views import dashboard as dashboard_view
+from gym.views import log_create as log_create_view
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 

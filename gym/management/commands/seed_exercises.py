@@ -3,8 +3,8 @@ Comando di gestione per popolare il catalogo con gli esercizi più comuni.
 Uso: python manage.py seed_exercises
 """
 from django.core.management.base import BaseCommand
-from gym.models import Exercise, MuscleGroup
 
+from gym.models import Exercise, MuscleGroup
 
 EXERCISES = [
     # Petto

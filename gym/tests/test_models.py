@@ -1,13 +1,18 @@
-from django.test import TestCase
-from django.contrib.auth.models import User
-from decimal import Decimal
 from datetime import date
+from decimal import Decimal
 
+from django.contrib.auth.models import User
 from django.db.utils import IntegrityError
+from django.test import TestCase
 
 from gym.models import (
-    Exercise, WorkoutPlan, PlannedExercise, ExerciseLog,
-    MuscleGroup, PlanFolder, WorkoutSession,
+    Exercise,
+    ExerciseLog,
+    MuscleGroup,
+    PlanFolder,
+    PlannedExercise,
+    WorkoutPlan,
+    WorkoutSession,
 )
 
 

@@ -5,7 +5,11 @@ from django.test import TestCase
 from django.urls import reverse
 
 from gym.models import (
-    Exercise, MuscleGroup, PlannedExercise, UserPreferences, WorkoutPlan,
+    Exercise,
+    MuscleGroup,
+    PlannedExercise,
+    UserPreferences,
+    WorkoutPlan,
     shows_video_admin,
 )
 

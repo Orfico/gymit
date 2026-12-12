@@ -6,11 +6,11 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
+from ..forms import ExerciseVideoForm
 from ..models import (
     Exercise,
     UserPreferences,
 )
-from ..forms import ExerciseVideoForm
 
 # ─── Video tutorial degli esercizi (solo admin) ───────────────────────────────
 

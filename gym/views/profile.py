@@ -3,15 +3,14 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Max
 from django.shortcuts import redirect, render
 
+from ..forms import UserProfileForm
 from ..models import (
     Exercise,
     ExerciseLog,
     UserProfile,
 )
-from ..forms import UserProfileForm
 from ..strength_standards import STANDARD_LABELS
 from .progress import _benchmark_context
-
 
 # ─── Profilo fisico ───────────────────────────────────────────────────────────
 

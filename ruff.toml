@@ -1,0 +1,23 @@
+# Configurazione Ruff (lint + ordinamento import).
+# Il formatter rispetta gli apici esistenti: nessuna riscrittura di stile.
+line-length = 120
+target-version = "py312"
+extend-exclude = ["**/migrations/**", "staticfiles"]
+
+[lint]
+# E/W = pycodestyle, F = pyflakes, I = isort.
+select = ["E", "W", "F", "I"]
+# Molte righe lunghe preesistenti (query, messaggi): non le spezziamo ora.
+ignore = ["E501"]
+
+[lint.per-file-ignores]
+# Nei test si creano spesso oggetti solo per il loro effetto sul DB.
+"**/tests/**" = ["F841"]
+# settings.py importa alcune cose dopo aver letto l'ambiente: è voluto.
+"gymit/settings.py" = ["E402"]
+
+[lint.isort]
+known-first-party = ["gym", "users", "gymit"]
+
+[format]
+quote-style = "preserve"
