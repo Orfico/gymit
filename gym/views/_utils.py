@@ -1,12 +1,28 @@
 """Utility condivise tra le viste del package."""
 from functools import wraps
 
+from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
 
 
 def json_error(message, status=400):
     """Risposta JSON d'errore uniforme per gli endpoint AJAX."""
     return JsonResponse({'error': message}, status=status)
+
+
+def video_admin_required(view):
+    """
+    Richiede privilegi di staff: la gestione dei video è riservata agli
+    amministratori. Nascondere i controlli nel template è solo cosmetica,
+    qui si rifiuta davvero chi non è staff.
+    """
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_staff:
+            raise PermissionDenied('Solo gli amministratori possono gestire i video.')
+        return view(request, *args, **kwargs)
+
+    return wrapper
 
 
 def post_only_json(view):

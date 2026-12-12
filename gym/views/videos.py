@@ -11,23 +11,15 @@ from ..models import (
     Exercise,
     UserPreferences,
 )
+from ._utils import video_admin_required
 
 # ─── Video tutorial degli esercizi (solo admin) ───────────────────────────────
 
-def _require_video_admin(request):
-    """
-    Il controllo che conta: nascondere il form nel template è cosmetica, qui
-    si rifiuta davvero chi non è staff.
-    """
-    if not request.user.is_staff:
-        raise PermissionDenied('Solo gli amministratori possono gestire i video.')
-
-
 @login_required
+@video_admin_required
 def exercise_video_set(request, pk):
     """Associa (o sostituisce) il video tutorial di un esercizio."""
     exercise = get_object_or_404(Exercise, pk=pk)
-    _require_video_admin(request)
 
     if request.method != 'POST':
         return redirect('exercise_progress', exercise_id=exercise.pk)
@@ -49,10 +41,10 @@ def exercise_video_set(request, pk):
 
 
 @login_required
+@video_admin_required
 def exercise_video_remove(request, pk):
     """Rimuove il video tutorial, lasciando intatto il resto dell'esercizio."""
     exercise = get_object_or_404(Exercise, pk=pk)
-    _require_video_admin(request)
 
     if request.method == 'POST':
         exercise.youtube_video_id = None
