@@ -2,15 +2,28 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-dev-key-change-in-production')
+# Default a False: in produzione un DEBUG dimenticato esporrebbe stack trace
+# con sorgenti, settings e credenziali. In sviluppo si abilita via .env.
+DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+# Nessun fallback silenzioso in produzione: una SECRET_KEY nota (quella del
+# repo) permetterebbe di forgiare cookie di sessione e token firmati. Il
+# default insicuro resta solo quando DEBUG è attivo, cioè in locale.
+SECRET_KEY = os.environ.get('SECRET_KEY')
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = 'django-insecure-dev-key-change-in-production'
+    else:
+        raise ImproperlyConfigured(
+            'SECRET_KEY non impostata: definisci la variabile d\'ambiente in produzione.'
+        )
 
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
