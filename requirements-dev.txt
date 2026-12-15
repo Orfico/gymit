@@ -3,4 +3,4 @@
 -r requirements.txt
 
 ruff>=0.17.7
-pre-commit>=4.0
+pre-commit>=4.7.0
