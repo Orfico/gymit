@@ -4,11 +4,11 @@
 {% block content %}
 <div class="pt-3">
     <div class="d-flex align-items-center mb-4 gap-3">
-    <a href="{% if editing %}{% url 'exercise_progress' log.exercise.pk %}{% elif request.GET.plan %}{% url 'plan_detail' request.GET.plan %}{% else %}{% url 'dashboard' %}{% endif %}"
+    <a href="{% if request.GET.plan %}{% url 'plan_detail' request.GET.plan %}{% else %}{% url 'dashboard' %}{% endif %}"
        class="btn btn-outline-secondary btn-sm">
         <i class="bi bi-arrow-left"></i>
         </a>
-        <h5 class="mb-0 fw-bold">{% if editing %}Modifica sessione{% else %}Registra sessione{% endif %}</h5>
+        <h5 class="mb-0 fw-bold">Registra sessione</h5>
     </div>
 
     <div class="card bg-black border-secondary">
@@ -75,8 +75,8 @@
                     {{ form.notes }}
                 </div>
 
-                <button type="submit" class="btn btn-warning w-100 fw-bold py-3" data-loading-text="{% if editing %}Aggiornamento...{% else %}Salvataggio...{% endif %}">
-                    <i class="bi bi-check-lg me-2"></i>{% if editing %}Aggiorna sessione{% else %}Salva sessione{% endif %}
+                <button type="submit" class="btn btn-warning w-100 fw-bold py-3" data-loading-text="Salvataggio...">
+                    <i class="bi bi-check-lg me-2"></i>Salva sessione
                 </button>
             </form>
         </div>
@@ -105,8 +105,8 @@
         });
 
         // Nasconde il campo carico (e la preview 1RM) per gli esercizi a
-        // corpo libero — sia al caricamento (esercizio precompilato o form
-        // di modifica) sia quando l'utente ne sceglie uno via autocomplete.
+        // corpo libero — sia al caricamento (esercizio precompilato)
+        // sia quando l'utente ne sceglie uno via autocomplete.
         var bodyweightMapEl = document.getElementById('bodyweightMap');
         var bodyweightMap = {};
         try { bodyweightMap = JSON.parse(bodyweightMapEl.textContent || '{}'); } catch (e) { /* ignore */ }
