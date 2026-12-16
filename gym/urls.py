@@ -52,7 +52,6 @@ urlpatterns = [
     path('profile/physical/', views.physical_profile, name='physical_profile'),
 
     # Modifica log allenamento
-    path('log/<int:pk>/edit/', views.log_edit, name='log_edit'),
 
     # Esportazione/Importazione schede
     path('plans/<int:pk>/export/', views.plan_export, name='plan_export'),

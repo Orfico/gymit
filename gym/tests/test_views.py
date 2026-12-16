@@ -274,42 +274,25 @@ class LogCreateTest(TestCase):
         self.assertEqual(ExerciseLog.objects.count(), 2)
 
 
-class LogEditTest(TestCase):
-    def setUp(self):
-        self.user = make_user('editor')
+class LogNotEditableTest(TestCase):
+    """Un log salvato non si sovrascrive: si elimina e si reinserisce."""
+
+    def test_old_edit_address_is_gone(self):
+        user = make_user('editor')
         self.client.login(username='editor', password='testpass')
-        self.exercise = make_exercise('Deadlift', MuscleGroup.BACK)
-        self.log = make_log(self.user, self.exercise, weight=100, reps=5)
+        exercise = make_exercise('Deadlift', MuscleGroup.BACK)
+        log = make_log(user, exercise, weight=100, reps=5)
 
-    def test_edit_page_loads(self):
-        r = self.client.get(reverse('log_edit', kwargs={'pk': self.log.pk}))
-        self.assertEqual(r.status_code, 200)
-        self.assertContains(r, 'Modifica sessione')
-
-    def test_edit_updates_log(self):
-        self.client.post(reverse('log_edit', kwargs={'pk': self.log.pk}), {
-            'exercise': self.exercise.pk,
+        r = self.client.post(f'/log/{log.pk}/edit/', {
+            'exercise': exercise.pk,
             'date': date.today().isoformat(),
             'sets': 4, 'reps': 6, 'weight': '110.00', 'notes': '',
         })
-        self.log.refresh_from_db()
-        self.assertEqual(float(self.log.weight), 110.0)
-        self.assertEqual(self.log.sets, 4)
 
-    def test_edit_recalculates_one_rm(self):
-        self.client.post(reverse('log_edit', kwargs={'pk': self.log.pk}), {
-            'exercise': self.exercise.pk,
-            'date': date.today().isoformat(),
-            'sets': 3, 'reps': 10, 'weight': '100.00', 'notes': '',
-        })
-        self.log.refresh_from_db()
-        self.assertAlmostEqual(float(self.log.one_rm), 133.33, places=1)
-
-    def test_other_user_cannot_edit(self):
-        other = make_user('other')
-        self.client.login(username='other', password='testpass')
-        r = self.client.get(reverse('log_edit', kwargs={'pk': self.log.pk}))
         self.assertEqual(r.status_code, 404)
+        log.refresh_from_db()
+        self.assertEqual(float(log.weight), 100.0)
+        self.assertEqual(log.reps, 5)
 
 
 class LogDeleteTest(TestCase):

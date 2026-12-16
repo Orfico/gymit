@@ -56,25 +56,6 @@ def log_create(request):
     bodyweight_map = json.dumps({ex.pk: ex.is_bodyweight for ex in Exercise.objects.all()})
     return render(request, 'gym/log_form.html', {'form': form, 'bodyweight_map': bodyweight_map})
 
-@login_required
-def log_edit(request, pk):
-    log = get_object_or_404(ExerciseLog, pk=pk, user=request.user)
-    form = ExerciseLogForm(request.POST or None, instance=log, user=request.user)
-    if form.is_valid():
-        form.save()
-        if log.one_rm is not None:
-            messages.success(request, f'Log aggiornato — 1RM: {log.one_rm} kg')
-        else:
-            messages.success(request, 'Log aggiornato.')
-        return redirect('exercise_progress', exercise_id=log.exercise.pk)
-    bodyweight_map = json.dumps({ex.pk: ex.is_bodyweight for ex in Exercise.objects.all()})
-    return render(request, 'gym/log_form.html', {
-        'form': form,
-        'editing': True,
-        'log': log,
-        'bodyweight_map': bodyweight_map,
-    })
-
 
 @login_required
 def log_delete(request, pk):

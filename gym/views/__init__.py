@@ -15,7 +15,6 @@ from .exercises import (
 from .logs import (
     log_create,
     log_delete,
-    log_edit,
 )
 from .plans import (
     plan_create,
@@ -74,7 +73,6 @@ __all__ = [
     "plan_reorder",
     "planned_exercise_remove",
     "log_create",
-    "log_edit",
     "log_delete",
     "exercise_progress",
     "progress_overview",
