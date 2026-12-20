@@ -1,0 +1,17 @@
+# Perimetro di misurazione della coverage dei test.
+#
+# La metrica riportata e' la copertura del codice di produzione: i file
+# di test sono esclusi (sono coperti al 100% per costruzione e gonfiano
+# il totale), cosi' come le migrazioni, che sono generate da Django.
+[run]
+source = gym,users
+omit =
+    */tests/*
+    */migrations/*
+    manage.py
+
+[report]
+skip_empty = True
+exclude_also =
+    if TYPE_CHECKING:
+    raise NotImplementedError
